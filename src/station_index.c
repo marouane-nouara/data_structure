@@ -2,14 +2,27 @@
 #include <stdlib.h>
 #include <stdio.h>
 
+// A FAIRE :
+// tout ce qui tourne autour de StationIndex (AVL) et du chargement des stations.
+// station_index.h/.c (AVL)
+// insert/update, find, delete, min/max, to_array(in-order), print_sideways
+// commentaires de complexité partout
+// csv_loader.h/.c (+ parse_station_id)
+// json_loader.h/.c (optionnel si vous le faites)
+// mini “tests rapides” en console : insert trié (cas défavorable), delete racine, rotations
+// Livrable A prêt à intégrer : un AVL stable + loaders qui remplissent l’index.
+
+
 static int h(StationNode* n){ return n? n->height : -1; }
 static void upd(StationNode* n){ int hl=h(n->left), hr=h(n->right); n->height=(hl>hr?hl:hr)+1; }
 static StationNode* mk(int id, StationInfo in){
     StationNode* n=(StationNode*)malloc(sizeof*n); if(!n) return 0;
     n->station_id=id; n->info=in; n->left=n->right=0; n->height=0; return n;
 }
-static StationNode* rotR(StationNode* y){ StationNode* x=y->left; StationNode* t2=x->right; x->right=y; y->left=t2; upd(y); upd(x); return x; }
-static StationNode* rotL(StationNode* x){ StationNode* y=x->right; StationNode* t2=y->left; y->left=x; x->right=t2; upd(x); upd(y); return y; }
+static StationNode* rotR(StationNode* y){ StationNode* x=y->left;
+                                          StationNode* t2=x->right; x->right=y; y->left=t2; upd(y); upd(x); return x; }
+static StationNode* rotL(StationNode* x){ StationNode* y=x->right;
+                                          StationNode* t2=y->left; y->left=x; x->right=t2; upd(x); upd(y); return y; }
 
 static StationNode* rebalance(StationNode* n){
     upd(n);
@@ -59,9 +72,17 @@ int si_to_array(StationNode* r, int* ids, int cap){
 static void free_post(StationNode* r){ if(!r) return; free_post(r->left); free_post(r->right); free(r); }
 void si_clear(StationIndex* idx){ free_post(idx->root); idx->root=0; }
 
-void si_print_sideways(StationNode* r){
-    static int depth=0; if(!r) return;
-    depth++; si_print_sideways(r->right);
-    for(int i=1;i<depth;i++) printf("    "); printf("%d(h=%d) P=%dKW Price=%dc Slots=%d\n", r->station_id, r->height, r->info.power_kW, r->info.price_cents, r->info.slots_free);
-    si_print_sideways(r->left); depth--;
+void si_print_sideways(StationNode* r) {
+    static int depth=0;
+    if(!r) return;
+    depth++;
+    si_print_sideways(r->right);
+    for(int i=1;i<depth;i++){
+        printf("    ");
+        printf("%d(h=%d) P=%dKW Price=%dc Slots=%d\n",
+            r->station_id, r->height, r->info.power_kW, r->info.price_cents, r->info.slots_free);
+        si_print_sideways(r->left);
+        depth--;
+    }
+
 }
