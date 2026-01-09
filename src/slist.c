@@ -1,30 +1,109 @@
 #include "slist.h"
-#include <stdlib.h>
 #include <stdio.h>
+#include <stdlib.h>
 
-void ds_slist_init(SList* l){ l->head = 0; }
-int ds_slist_insert_head(SList* l, int v){
-    SNode* n = (SNode*)malloc(sizeof *n); if(!n) return 0;
-    n->value = v; n->next = l->head; l->head = n; return 1;
+/**
+ * Initialise une liste MRU avec une capacité maximale.
+ * Temps: O(1), Espace: O(1)
+ */
+void slist_init(SList* l, size_t capacity) {
+    if (!l) return;
+    l->head = NULL;
+    l->capacity = capacity > 0 ? capacity : 5;
+    l->size = 0;
 }
-int ds_slist_remove_value(SList* l, int v){
-    SNode* p=0; SNode* c=l->head;
-    while(c && c->value!=v){ p=c; c=c->next; }
-    if(!c) return 0;
-    if(!p) l->head=c->next; else p->next=c->next; free(c); return 1;
+
+/**
+ * Libère toute la mémoire de la liste.
+ * Temps: O(n), Espace: O(1)
+ */
+void slist_free(SList* l) {
+    if (!l) return;
+    
+    SNode* curr = l->head;
+    while (curr) {
+        SNode* next = curr->next;
+        free(curr);
+        curr = next;
+    }
+    l->head = NULL;
+    l->size = 0;
 }
-int ds_slist_remove_tail(SList* l, int* out){
-    if(!l->head) return 0;
-    if(!l->head->next){ if(out) *out=l->head->value; free(l->head); l->head=0; return 1; }
-    SNode* p=0; SNode* c=l->head;
-    while(c->next){ p=c; c=c->next; }
-    if(out) *out=c->value; p->next=0; free(c); return 1;
+
+/**
+ * MRU touch: si station_id existe, le déplace en tête ; sinon l'insère en tête.
+ * Si capacité atteinte, évince le dernier élément.
+ * Temps: O(n) pire cas, Espace: O(1)
+ */
+void slist_mru_touch(SList* l, int station_id) {
+    if (!l) return;
+    
+    // Chercher si station_id existe déjà
+    SNode* prev = NULL;
+    SNode* curr = l->head;
+    
+    while (curr) {
+        if (curr->station_id == station_id) {
+            // Trouvé : le retirer de sa position actuelle
+            if (prev) {
+                prev->next = curr->next;
+            } else {
+                // Déjà en tête, rien à faire
+                return;
+            }
+            // Le réinsérer en tête
+            curr->next = l->head;
+            l->head = curr;
+            return;
+        }
+        prev = curr;
+        curr = curr->next;
+    }
+    
+    // Pas trouvé : créer un nouveau nœud
+    SNode* new_node = malloc(sizeof(SNode));
+    if (!new_node) return;
+    
+    new_node->station_id = station_id;
+    new_node->next = l->head;
+    l->head = new_node;
+    l->size++;
+    
+    // Vérifier la capacité et évincer le dernier si nécessaire
+    if (l->size > l->capacity) {
+        prev = NULL;
+        curr = l->head;
+        
+        // Aller à l'avant-dernier
+        while (curr->next) {
+            prev = curr;
+            curr = curr->next;
+        }
+        
+        // Supprimer le dernier
+        if (prev) {
+            prev->next = NULL;
+            free(curr);
+            l->size--;
+        }
+    }
 }
-void ds_slist_print(SList* l){
-    SNode* c=l->head; printf("[");
-    while(c){ printf("%d", c->value); if(c->next) printf(" -> "); c=c->next; }
-    printf("]\n");
-}
-void ds_slist_clear(SList* l){
-    SNode* c=l->head; while(c){ SNode* n=c->next; free(c); c=n; } l->head=0;
+
+/**
+ * Affiche la liste (ordre: plus récent -> plus ancien).
+ * Temps: O(n), Espace: O(1)
+ */
+void slist_print(const SList* l) {
+    if (!l) return;
+    
+    printf("[");
+    SNode* curr = l->head;
+    int first = 1;
+    while (curr) {
+        if (!first) printf(", ");
+        printf("%d", curr->station_id);
+        first = 0;
+        curr = curr->next;
+    }
+    printf("]");
 }
