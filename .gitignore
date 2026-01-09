@@ -1,47 +1,9 @@
-# Compiled Object files (in root directory)
-/*.o
-/*.obj
-*.ko
-*.elf
-
-# Precompiled Headers
-*.gch
-*.pch
-
-# Compiled Dynamic libraries
-*.so
-*.dylib
-*.dll
-
-# Compiled Static libraries
-*.a
-*.lib
-*.la
-*.lo
-
-# Executables
+# Build artifacts
+build/
+*.o
 *.exe
-*.out
-*.app
-*.i*86
-*.x86_64
-*.hex
-/ev_demo
-
-# Debug files
-*.dSYM/
-*.su
-*.idb
-*.pdb
-
-# Kernel Module Compile Results
-*.mod*
-*.cmd
-.tmp_versions/
-modules.order
-Module.symvers
-Mkfile.old
-dkms.conf
+ev_demo
+ev_demo.exe
 
 # IDE files
 .vscode/
@@ -49,22 +11,8 @@ dkms.conf
 *.swp
 *.swo
 *~
+
+# OS files
 .DS_Store
+Thumbs.db
 
-# Build directories
-build/
-dist/
-bin/
-obj/
-
-# Dependency files
-*.d
-
-# Core dumps
-core
-vgcore.*
-
-# Temporary files
-*.tmp
-*.bak
-*.log
