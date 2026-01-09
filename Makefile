@@ -1,15 +1,24 @@
 CC = gcc
 CFLAGS = -std=c11 -Wall -Wextra -Werror -O2
+SRCDIR = src
+BUILDDIR = build
 
-OBJS = main.o events.o slist.o queue.o stack.o station_index.o nary.o rules.o csv_loader.o json_loader.o
+SRCS = main.c events.c slist.c queue.c stack.c station_index.c nary.c rules.c csv_loader.c json_loader.c
+OBJS = $(patsubst %.c,$(BUILDDIR)/%.o,$(SRCS))
+TARGET = $(BUILDDIR)/ev_demo
 
-all: ev_demo
+all: $(TARGET)
 
-ev_demo: $(OBJS)
+$(TARGET): $(OBJS)
 	$(CC) $(CFLAGS) -o $@ $(OBJS)
 
-%.o: %.c
-	$(CC) $(CFLAGS) -c $<
+$(BUILDDIR)/%.o: $(SRCDIR)/%.c | $(BUILDDIR)
+	$(CC) $(CFLAGS) -c $< -o $@
+
+$(BUILDDIR):
+	mkdir -p $(BUILDDIR)
 
 clean:
-	rm -f $(OBJS) ev_demo
+	rm -rf $(BUILDDIR)
+
+.PHONY: all clean

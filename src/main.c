@@ -44,9 +44,9 @@ int main(void){
     Queue q; q_init(&q);
 
     /* Load provided datasets (place files next to binary or run from project root) */
-    int c1 = ds_load_stations_from_csv("izivia_tp_subset.csv", &idx);
+    int c1 = ds_load_stations_from_csv("resources/izivia_tp_subset.csv", &idx);
     printf("CSV loaded: %d stations\n", c1);
-    int c2 = ds_load_stations_from_json("izivia_tp_min.json", &idx);
+    int c2 = ds_load_stations_from_json("resources/izivia_tp_min.json", &idx);
     printf("JSON loaded: %d stations (optional)\n", c2);
 
     for(int i=0;i<DS_EVENTS_COUNT;i++) q_enqueue(&q, DS_EVENTS[i]);
