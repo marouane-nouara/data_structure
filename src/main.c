@@ -1,10 +1,10 @@
 #include <stdio.h>
-#include "events.h"
-#include "queue.h"
-#include "slist.h"
-#include "station_index.h"
-#include "csv_loader.h"
-#include "json_loader.h"
+#include "../include/events.h"
+#include "../include/queue.h"
+#include "../include/slist.h"
+#include "../include/station_index.h"
+#include "../include/csv_loader.h"
+#include "../include/json_loader.h"
 
 #define MAX_VEH 100
 #define MRU_CAP 5
@@ -43,10 +43,10 @@ int main(void){
     StationIndex idx; si_init(&idx);
     Queue q; q_init(&q);
 
-    /* Load provided datasets (place files next to binary or run from project root) */
-    int c1 = ds_load_stations_from_csv("resources/izivia_tp_subset.csv", &idx);
+    /* Load provided datasets from data/ directory */
+    int c1 = ds_load_stations_from_csv("data/izivia_tp_subset.csv", &idx);
     printf("CSV loaded: %d stations\n", c1);
-    int c2 = ds_load_stations_from_json("resources/izivia_tp_min.json", &idx);
+    int c2 = ds_load_stations_from_json("data/izivia_tp_min.json", &idx);
     printf("JSON loaded: %d stations (optional)\n", c2);
 
     for(int i=0;i<DS_EVENTS_COUNT;i++) q_enqueue(&q, DS_EVENTS[i]);

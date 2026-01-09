@@ -1,24 +1,23 @@
 CC = gcc
-CFLAGS = -std=c11 -Wall -Wextra -Werror -O2
+CFLAGS = -std=c11 -Wall -Wextra -Werror -O2 -Iinclude
+
 SRCDIR = src
-BUILDDIR = build
+OBJDIR = build
 
-SRCS = main.c events.c slist.c queue.c stack.c station_index.c nary.c rules.c csv_loader.c json_loader.c
-OBJS = $(patsubst %.c,$(BUILDDIR)/%.o,$(SRCS))
-TARGET = $(BUILDDIR)/ev_demo
+OBJS = $(OBJDIR)/main.o $(OBJDIR)/events.o $(OBJDIR)/slist.o $(OBJDIR)/queue.o \
+       $(OBJDIR)/stack.o $(OBJDIR)/station_index.o $(OBJDIR)/nary.o \
+       $(OBJDIR)/rules.o $(OBJDIR)/csv_loader.o $(OBJDIR)/json_loader.o
 
-all: $(TARGET)
+all: $(OBJDIR) ev_demo
 
-$(TARGET): $(OBJS)
+$(OBJDIR):
+	@mkdir -p $(OBJDIR)
+
+ev_demo: $(OBJS)
 	$(CC) $(CFLAGS) -o $@ $(OBJS)
 
-$(BUILDDIR)/%.o: $(SRCDIR)/%.c | $(BUILDDIR)
+$(OBJDIR)/%.o: $(SRCDIR)/%.c
 	$(CC) $(CFLAGS) -c $< -o $@
 
-$(BUILDDIR):
-	mkdir -p $(BUILDDIR)
-
 clean:
-	rm -rf $(BUILDDIR)
-
-.PHONY: all clean
+	rm -rf $(OBJDIR) ev_demo
