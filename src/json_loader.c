@@ -3,6 +3,10 @@
 #include <stdlib.h>
 #include <string.h>
 
+/**
+ * Trouve un champ entier dans un objet JSON simple.
+ * Temps: O(n), Espace: O(1)
+ */
 static int find_int_field(const char* s, const char* key, int* out) {
     char pat[128];
     snprintf(pat, sizeof pat, "\"%s\"", key);
@@ -14,6 +18,11 @@ static int find_int_field(const char* s, const char* key, int* out) {
     *out = atoi(p);
     return 1;
 }
+
+/**
+ * Parse un ID depuis un champ string JSON (format "PREFIX_ID").
+ * Temps: O(n), Espace: O(1)
+ */
 static int find_str_suffix_id(const char* s, const char* key) {
     char pat[128];
     snprintf(pat, sizeof pat, "\"%s\"", key);
@@ -28,6 +37,12 @@ static int find_str_suffix_id(const char* s, const char* key) {
     return atoi(us+1);
 }
 
+/**
+ * Charge les stations depuis un fichier JSON minimal.
+ * Format attendu: objets JSON avec id_station_itinerance, puissance_nominale, nbre_pdc.
+ * Temps: O(n * log m) où n = objets, m = stations dans l'index, Espace: O(fichier)
+ * Retourne le nombre de stations insérées, -1 en cas d'erreur.
+ */
 int ds_load_stations_from_json(const char* path, StationIndex* idx){
     FILE* f = fopen(path, "r");
     if(!f) return -1;

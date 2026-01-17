@@ -19,7 +19,8 @@ SOURCES = $(SRCDIR)/main.c \
           $(SRCDIR)/rules.c \
           $(SRCDIR)/nary.c \
           $(SRCDIR)/events.c \
-          $(SRCDIR)/station_index.c
+          $(SRCDIR)/station_index.c \
+          $(SRCDIR)/dlist.c
 
 # Fichiers objets
 OBJECTS = $(patsubst $(SRCDIR)/%.c,$(OBJDIR)/%.o,$(SOURCES))
@@ -60,3 +61,4 @@ $(OBJDIR)/rules.o: $(INCDIR)/rules.h $(INCDIR)/stack.h $(INCDIR)/station_index.h
 $(OBJDIR)/nary.o: $(INCDIR)/nary.h $(INCDIR)/queue.h $(INCDIR)/station_index.h
 $(OBJDIR)/events.o: $(INCDIR)/events.h $(INCDIR)/queue.h
 $(OBJDIR)/station_index.o: $(INCDIR)/station_index.h
+$(OBJDIR)/dlist.o: $(INCDIR)/dlist.h

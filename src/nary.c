@@ -86,6 +86,10 @@ void nnode_free(NNode* root) {
     free(root);
 }
 
+/**
+ * Convertit un type de nœud en chaîne lisible.
+ * Temps: O(1), Espace: O(1)
+ */
 static const char* node_type_str(NodeType t) {
     switch (t) {
         case NT_COUNTRY: return "Country";

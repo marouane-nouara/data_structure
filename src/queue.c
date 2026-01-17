@@ -45,16 +45,20 @@ int queue_push(Queue* q, const void* elem) {
     
     QueueNode* node = malloc(sizeof(QueueNode));
     if (!node) return 0;
-    
+
+    // Allouer l'espace pour copier l'élément (taille fixée à la création de la queue)
     node->data = malloc(q->elem_size);
     if (!node->data) {
         free(node);
         return 0;
     }
-    
+
+    // Copier les bytes de l'élément source dans le nœud (copie profonde)
     memcpy(node->data, elem, q->elem_size);
     node->next = NULL;
-    
+
+    // Ajouter en queue : si la queue n'est pas vide, lier à l'ancien tail
+    // Sinon, c'est le premier élément, donc head = tail = node
     if (q->tail) {
         q->tail->next = node;
     } else {

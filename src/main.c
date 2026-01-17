@@ -153,6 +153,10 @@ typedef struct Candidate {
     StationInfo info;
 } Candidate;
 
+/**
+ * Comparaison pour tri Top-N : power DESC, puis price ASC, puis slots DESC.
+ * Temps: O(1), Espace: O(1)
+ */
 static int compare_candidates(const void* a, const void* b) {
     const Candidate* ca = (const Candidate*)a;
     const Candidate* cb = (const Candidate*)b;
@@ -169,10 +173,18 @@ static int compare_candidates(const void* a, const void* b) {
     return cb->info.slots_free - ca->info.slots_free;
 }
 
+/**
+ * Comparaison d'entiers pour bsearch.
+ * Temps: O(1), Espace: O(1)
+ */
 static int compare_ints(const void* a, const void* b) {
     return (*(int*)a - *(int*)b);
 }
 
+/**
+ * Vérifie si un station_id est dans la zone (tableau trié).
+ * Temps: O(log n), Espace: O(1)
+ */
 static int is_in_zone(int station_id, const int* zone_ids, int zone_n) {
     return bsearch(&station_id, zone_ids, zone_n, sizeof(int), compare_ints) != NULL;
 }
