@@ -14,12 +14,61 @@ This V2 integrates CSV/JSON loaders wired in `Makefile` and `main.c`.
 └── README.md      # This file
 ```
 
-## Build & Run
+## Prerequisites
+
+- **GCC compiler** (version supporting C11 standard)
+- **Make** utility
+- **Windows/Linux/macOS** compatible build system
+
+## How to Build
+
+1. **Compile the project:**
+   ```bash
+   make
+   ```
+   This will:
+   - Create the `build/` directory if it doesn't exist
+   - Compile all source files from `src/` into object files
+   - Link the executable `chargecraft`
+
+2. **Clean build artifacts (optional):**
+   ```bash
+   make clean
+   ```
+   This removes the `build/` directory and the `chargecraft` executable.
+
+3. **Rebuild from scratch:**
+   ```bash
+   make rebuild
+   ```
+   This performs a clean build (equivalent to `make clean && make`).
+
+## How to Run
+
+After building, execute the program:
 
 ```bash
-make
-./ev_demo
+./chargecraft
 ```
+
+On Windows (PowerShell):
+```powershell
+.\chargecraft
+```
+
+On Windows (Command Prompt):
+```cmd
+chargecraft
+```
+
+The program will:
+- Load and process charging station events
+- Display event processing results
+- Show MRU (Most Recently Used) lists for vehicles
+- Display the AVL tree structure of stations
+- Build and display a hierarchical n-ary tree
+- Perform Top-N queries with postfix rule evaluation
+- Clean up resources before exiting
 
 ## Components
 
