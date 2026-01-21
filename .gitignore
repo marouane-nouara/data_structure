@@ -1,18 +1,30 @@
 # Build artifacts
 build/
+bin/
 *.o
-*.exe
-ev_demo
-ev_demo.exe
+*.d
 
-# IDE files
+# Executables
+ev_demo
+
+# Generated output
+output/*.csv
+
+# IDE and editor files
 .vscode/
 .idea/
 *.swp
 *.swo
 *~
-
-# OS files
 .DS_Store
-Thumbs.db
 
+# Debug files
+*.dSYM/
+
+# Temporary files
+*.tmp
+*.bak
+*.log
+
+# System files
+Thumbs.db

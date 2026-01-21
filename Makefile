@@ -1,64 +1,141 @@
-# Makefile pour ChargeCraft - Partie B
-# Compilation C11 avec warnings
-
+# Compiler and flags
 CC = gcc
-CFLAGS = -std=c11 -Wall -Wextra -Iinclude
-LDFLAGS =
-TARGET = chargecraft
+CFLAGS = -std=c11 -Wall -Wextra -Werror -O2 -Iinclude
+CFLAGS_DEBUG = -std=c11 -Wall -Wextra -g -fsanitize=address,undefined -Iinclude
 
-# Dossiers
-SRCDIR = src
-OBJDIR = build
-INCDIR = include
+# Directories
+SRC_DIR = src
+INC_DIR = include
+BUILD_DIR = build
+BIN_DIR = bin
+DATA_DIR = data
 
-# Fichiers sources (sans json_loader et csv_loader)
-SOURCES = $(SRCDIR)/main.c \
-          $(SRCDIR)/queue.c \
-          $(SRCDIR)/slist.c \
-          $(SRCDIR)/stack.c \
-          $(SRCDIR)/rules.c \
-          $(SRCDIR)/nary.c \
-          $(SRCDIR)/events.c \
-          $(SRCDIR)/station_index.c \
-          $(SRCDIR)/dlist.c
+# Target executable
+TARGET = $(BIN_DIR)/ev_demo
 
-# Fichiers objets
-OBJECTS = $(patsubst $(SRCDIR)/%.c,$(OBJDIR)/%.o,$(SOURCES))
+# Source files (organized by module)
+CORE_SRC = $(SRC_DIR)/core/slist.c $(SRC_DIR)/core/queue.c \
+           $(SRC_DIR)/core/stack.c $(SRC_DIR)/core/heap.c
 
-# Cible par défaut
+STATION_SRC = $(SRC_DIR)/station/station_index.c \
+              $(SRC_DIR)/station/advanced_queries.c
+
+GEOGRAPHY_SRC = $(SRC_DIR)/geography/nary.c
+
+EVENTS_SRC = $(SRC_DIR)/events/events.c \
+             $(SRC_DIR)/events/mru_manager.c
+
+RULES_SRC = $(SRC_DIR)/rules/rules.c
+
+LOADERS_SRC = $(SRC_DIR)/loaders/csv_loader.c \
+              $(SRC_DIR)/loaders/json_loader.c
+
+MAIN_SRC = $(SRC_DIR)/main.c
+
+ALL_SRC = $(CORE_SRC) $(STATION_SRC) $(GEOGRAPHY_SRC) \
+          $(EVENTS_SRC) $(RULES_SRC) $(LOADERS_SRC) $(MAIN_SRC)
+
+# Object files (in build directory, mirroring source structure)
+CORE_OBJ = $(patsubst $(SRC_DIR)/%.c,$(BUILD_DIR)/%.o,$(CORE_SRC))
+STATION_OBJ = $(patsubst $(SRC_DIR)/%.c,$(BUILD_DIR)/%.o,$(STATION_SRC))
+GEOGRAPHY_OBJ = $(patsubst $(SRC_DIR)/%.c,$(BUILD_DIR)/%.o,$(GEOGRAPHY_SRC))
+EVENTS_OBJ = $(patsubst $(SRC_DIR)/%.c,$(BUILD_DIR)/%.o,$(EVENTS_SRC))
+RULES_OBJ = $(patsubst $(SRC_DIR)/%.c,$(BUILD_DIR)/%.o,$(RULES_SRC))
+LOADERS_OBJ = $(patsubst $(SRC_DIR)/%.c,$(BUILD_DIR)/%.o,$(LOADERS_SRC))
+MAIN_OBJ = $(BUILD_DIR)/main.o
+
+ALL_OBJ = $(CORE_OBJ) $(STATION_OBJ) $(GEOGRAPHY_OBJ) \
+          $(EVENTS_OBJ) $(RULES_OBJ) $(LOADERS_OBJ) $(MAIN_OBJ)
+
+# Default target
+.PHONY: all
 all: $(TARGET)
 
-# Lien de l'exécutable
-$(TARGET): $(OBJECTS)
-	$(CC) $(LDFLAGS) -o $@ $^
-	@echo "✓ Compilation réussie : $(TARGET)"
+# Link executable
+$(TARGET): $(ALL_OBJ) | $(BIN_DIR)
+	$(CC) $(CFLAGS) -o $@ $(ALL_OBJ)
+	@echo ""
+	@echo "Build successful: $@"
+	@echo ""
 
-# Règle générique pour les .o
-$(OBJDIR)/%.o: $(SRCDIR)/%.c | $(OBJDIR)
+# Compile source files to object files
+$(BUILD_DIR)/%.o: $(SRC_DIR)/%.c | $(BUILD_DIR)
+	@mkdir -p $(dir $@)
 	$(CC) $(CFLAGS) -c $< -o $@
 
-# Créer le dossier build s'il n'existe pas
-$(OBJDIR):
-	mkdir -p $(OBJDIR)
+# Create necessary directories
+$(BIN_DIR):
+	mkdir -p $(BIN_DIR)
 
-# Nettoyage
+$(BUILD_DIR):
+	mkdir -p $(BUILD_DIR)/core $(BUILD_DIR)/station $(BUILD_DIR)/geography \
+	         $(BUILD_DIR)/events $(BUILD_DIR)/rules $(BUILD_DIR)/loaders
+
+# Debug build with sanitizers
+.PHONY: debug
+debug: CFLAGS = $(CFLAGS_DEBUG)
+debug: clean $(TARGET)
+	@echo "Debug build complete with AddressSanitizer"
+
+# Run the demo
+.PHONY: run
+run: $(TARGET)
+	@echo "Running ChargeCraft demo..."
+	@echo ""
+	@cd $(BIN_DIR) && ln -sf ../data/izivia_tp_subset.csv . && ln -sf ../data/izivia_tp_min.json . && ./ev_demo
+
+# Clean build artifacts
+.PHONY: clean
 clean:
-	rm -rf $(OBJDIR) $(TARGET)
-	@echo "✓ Nettoyage effectué"
+	rm -rf $(BUILD_DIR)
+	rm -rf $(BIN_DIR)
+	rm -f output/*.csv
+	@echo "Clean complete"
 
-# Recompilation complète
-rebuild: clean all
+# Clean everything including output
+.PHONY: distclean
+distclean: clean
+	rm -rf output/*
+	@echo "Distribution clean complete"
 
-# Cibles phony
-.PHONY: all clean rebuild
+# Show project structure
+.PHONY: tree
+tree:
+	@echo "📁 Project Structure:"
+	@echo ""
+	@find . -type d \( -path ./.claude -o -path ./build -o -path ./.git \) -prune -o -type d -print | \
+		grep -v "^\./\." | sort | sed 's|^\./||' | sed 's|[^/]*/|  |g' | sed 's|  \([^/]*\)|├── \1|'
 
-# Dépendances des headers (simplifié)
-$(OBJDIR)/main.o: $(INCDIR)/queue.h $(INCDIR)/slist.h $(INCDIR)/stack.h $(INCDIR)/nary.h $(INCDIR)/events.h $(INCDIR)/station_index.h $(INCDIR)/rules.h
-$(OBJDIR)/queue.o: $(INCDIR)/queue.h
-$(OBJDIR)/slist.o: $(INCDIR)/slist.h
-$(OBJDIR)/stack.o: $(INCDIR)/stack.h
-$(OBJDIR)/rules.o: $(INCDIR)/rules.h $(INCDIR)/stack.h $(INCDIR)/station_index.h
-$(OBJDIR)/nary.o: $(INCDIR)/nary.h $(INCDIR)/queue.h $(INCDIR)/station_index.h
-$(OBJDIR)/events.o: $(INCDIR)/events.h $(INCDIR)/queue.h
-$(OBJDIR)/station_index.o: $(INCDIR)/station_index.h
-$(OBJDIR)/dlist.o: $(INCDIR)/dlist.h
+# Help
+.PHONY: help
+help:
+	@echo "ChargeCraft Build System"
+	@echo "========================"
+	@echo ""
+	@echo "Targets:"
+	@echo "  make              - Build the project (default)"
+	@echo "  make debug        - Build with debug symbols and sanitizers"
+	@echo "  make run          - Build and run the demo"
+	@echo "  make clean        - Remove build artifacts"
+	@echo "  make distclean    - Remove build artifacts and outputs"
+	@echo "  make tree         - Show project structure"
+	@echo "  make help         - Show this help message"
+	@echo ""
+	@echo "Directories:"
+	@echo "  src/              - Source files (.c)"
+	@echo "  include/          - Header files (.h)"
+	@echo "  build/            - Object files (.o)"
+	@echo "  bin/              - Executables"
+	@echo "  data/             - Input datasets"
+	@echo "  output/           - Generated results"
+	@echo "  docs/             - Documentation"
+	@echo ""
+
+# Dependency tracking (automatic)
+-include $(ALL_OBJ:.o=.d)
+
+$(BUILD_DIR)/%.d: $(SRC_DIR)/%.c
+	@mkdir -p $(dir $@)
+	@$(CC) $(CFLAGS) -MM -MT $(BUILD_DIR)/$*.o $< > $@
+
+.PHONY: all debug run clean distclean tree help
