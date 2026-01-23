@@ -4,6 +4,12 @@
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
+#ifdef _WIN32
+#include <direct.h>
+#else
+#include <sys/stat.h>
+#include <sys/types.h>
+#endif
 
 /* Déclaration de la fonction d'évaluation postfix (définie dans rules.c) */
 extern int eval_rule_postfix(char* toks[], int n, StationInfo* info);
@@ -159,7 +165,32 @@ static int export_rec(StationNode* r, FILE* f){
     return count;
 }
 
+/* Crée le répertoire parent d'un chemin de fichier si nécessaire */
+static void ensure_dir_exists(const char* path){
+    char dir_path[512];
+    strncpy(dir_path, path, sizeof(dir_path) - 1);
+    dir_path[sizeof(dir_path) - 1] = '\0';
+
+    /* Trouver le dernier '/' ou '\' */
+    char* last_slash = strrchr(dir_path, '/');
+    char* last_backslash = strrchr(dir_path, '\\');
+    char* last_sep = (last_slash > last_backslash) ? last_slash : last_backslash;
+
+    if(last_sep){
+        *last_sep = '\0';
+        /* Créer le répertoire (ignorer l'erreur si déjà existant) */
+#ifdef _WIN32
+        _mkdir(dir_path);
+#else
+        mkdir(dir_path, 0755);
+#endif
+    }
+}
+
 int si_export_csv(StationNode* r, const char* path){
+    /* Créer le répertoire parent si nécessaire */
+    ensure_dir_exists(path);
+
     FILE* f = fopen(path, "w");
     if(!f) return -1;
 

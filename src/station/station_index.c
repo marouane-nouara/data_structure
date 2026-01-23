@@ -89,6 +89,7 @@ void si_clear(StationIndex* idx){ free_post(idx->root); idx->root=0; }
 void si_print_sideways(StationNode* r){
     static int depth=0; if(!r) return;
     depth++; si_print_sideways(r->right);
-    for(int i=1;i<depth;i++) printf("    "); printf("%d(h=%d) P=%dKW Price=%dc Slots=%d\n", r->station_id, r->height, r->info.power_kW, r->info.price_cents, r->info.slots_free);
+    for(int i=1;i<depth;i++) printf("    ");
+    printf("%d(h=%d) P=%dKW Price=%dc Slots=%d\n", r->station_id, r->height, r->info.power_kW, r->info.price_cents, r->info.slots_free);
     si_print_sideways(r->left); depth--;
 }
