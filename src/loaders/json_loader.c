@@ -3,8 +3,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-/* Complexité : O(m) où m = longueur du segment JSON
-   Recherche naïve d'un champ entier dans un objet JSON */
+ 
 static int find_int_field(const char* s, const char* key, int* out) {
     char pat[128];
     snprintf(pat, sizeof pat, "\"%s\"", key);
@@ -17,8 +16,7 @@ static int find_int_field(const char* s, const char* key, int* out) {
     return 1;
 }
 
-/* Complexité : O(m) où m = longueur du segment JSON
-   Extrait l'ID numérique depuis une chaîne JSON comme "FRIZI_1101" */
+ 
 static int find_str_suffix_id(const char* s, const char* key) {
     char pat[128];
     snprintf(pat, sizeof pat, "\"%s\"", key);
@@ -33,8 +31,7 @@ static int find_str_suffix_id(const char* s, const char* key) {
     return atoi(us+1);
 }
 
-/* Complexité : O(n) temps, O(n) espace où n = taille fichier
-   Parsing naïf de JSON minimal : charge tout en mémoire puis parse */
+ 
 int ds_load_stations_from_json(const char* path, StationIndex* idx){
     FILE* f = fopen(path, "r");
     if(!f) return -1;

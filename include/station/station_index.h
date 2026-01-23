@@ -2,10 +2,10 @@
 #define DS_STATION_INDEX_H
 
 typedef struct StationInfo {
-    int power_kW;      /* puissance */
-    int price_cents;   /* tarif en centimes */
-    int slots_free;    /* places libres */
-    int last_ts;       /* dernière mise à jour */
+    int power_kW;       
+    int price_cents;    
+    int slots_free;     
+    int last_ts;        
 } StationInfo;
 
 typedef struct StationNode {
@@ -21,11 +21,11 @@ typedef struct StationIndex {
 } StationIndex;
 
 void si_init(StationIndex* idx);
-StationNode* si_find(StationNode* r, int id);           /* O(log n) */
-void si_add(StationIndex* idx, int id, StationInfo in); /* AVL insert */
-int  si_delete(StationIndex* idx, int id);              /* AVL delete */
-int  si_to_array(StationNode* r, int* ids, int cap);    /* inorder fill */
-void si_print_sideways(StationNode* r);                 /* debug */
-void si_clear(StationIndex* idx);                       /* postorder free */
+StationNode* si_find(StationNode* r, int id);            
+void si_add(StationIndex* idx, int id, StationInfo in);  
+int  si_delete(StationIndex* idx, int id);               
+int  si_to_array(StationNode* r, int* ids, int cap);     
+void si_print_sideways(StationNode* r);                  
+void si_clear(StationIndex* idx);                        
 
 #endif

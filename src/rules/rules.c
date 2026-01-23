@@ -3,10 +3,7 @@
 #include <string.h>
 #include <stdlib.h>
 
-/* Complexité : O(n) temps, O(n) espace où n = nombre de tokens
-   Évalue une règle postfix avec une pile.
-   Supporte: power, price, slots, >=, <=, >, <, ==, &&, ||
-   Retourne 1 si la règle est satisfaite, 0 sinon */
+ 
 int eval_rule_postfix(char* toks[], int n, StationInfo* info){
     Stack st; st_init(&st);
     for(int i=0;i<n;i++){

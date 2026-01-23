@@ -1,14 +1,5 @@
 # ChargeCraft - Systeme de Gestion de Bornes de Recharge
 
-Ce projet académique a été réalisé dans le cadre du cours « Structure de données ».
-EFREI Paris - BDML Ing 1 APP 2026
-
-## Auteurs
-
-- Daniil HIRCHYTS
-- Binh Minh TRAN
-- Marouane NOUARA
-
 ---
 
 ## Demarrage Rapide

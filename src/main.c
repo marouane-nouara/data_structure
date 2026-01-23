@@ -8,33 +8,32 @@
 #include "events/mru_manager.h"
 #include "station/advanced_queries.h"
 
-/* Gestionnaire MRU global */
+ 
 MRUManager g_mru;
 
-/* Complexité : O(1) temps
-   Traite un événement : met à jour le MRU et l'état de la station */
+ 
 void process_event(Event e, StationIndex* idx){
-    /* Ajouter au MRU du véhicule */
+     
     mru_add_station(&g_mru, e.vehicle_id, e.station_id);
 
-    /* Mettre à jour l'état de la station */
+     
     StationNode* sn = si_find(idx->root, e.station_id);
     StationInfo info;
 
     if(sn){
         info = sn->info;
     } else {
-        /* Station inconnue : valeurs par défaut */
+         
         info.power_kW = 50;
         info.price_cents = 300;
         info.slots_free = 2;
         info.last_ts = 0;
     }
 
-    /* Mettre à jour selon l'action */
-    if(e.action == 1){  /* Plug-in */
+     
+    if(e.action == 1){   
         if(info.slots_free > 0) info.slots_free--;
-    } else if(e.action == 0){  /* Plug-out */
+    } else if(e.action == 0){   
         info.slots_free++;
     }
 
@@ -42,8 +41,7 @@ void process_event(Event e, StationIndex* idx){
     si_add(idx, e.station_id, info);
 }
 
-/* Complexité : O(n) où n = nombre d'événements dans la file
-   Traite tous les événements de la file */
+ 
 void process_events(Queue* q, StationIndex* idx){
     Event e;
     while(q_dequeue(q, &e)){
@@ -51,22 +49,22 @@ void process_events(Queue* q, StationIndex* idx){
     }
 }
 
-/* Génère des événements de rush hour */
+ 
 void generate_rush_hour_events(Queue* q, int* station_ids, int num_stations, int vehicle_start){
     int ts_base = 100;
 
-    /* Générer 25 événements de connexion simultanée */
+     
     for(int i = 0; i < 25; i++){
         Event e;
         e.ts = ts_base + i;
-        e.vehicle_id = vehicle_start + (i % 20);  /* 20 véhicules différents */
-        e.station_id = station_ids[i % num_stations];  /* Répartir sur les stations */
-        e.action = 1;  /* Plug-in */
+        e.vehicle_id = vehicle_start + (i % 20);   
+        e.station_id = station_ids[i % num_stations];   
+        e.action = 1;   
         q_enqueue(q, e);
     }
 }
 
-/* Affiche une ligne de séparation */
+ 
 void print_separator(const char* title){
     printf("\n");
     printf("=================================================================\n");
@@ -121,13 +119,13 @@ int main(void){
 
     printf("\nSimulation: 25 vehicules se connectent simultanement...\n");
 
-    /* Prendre les 10 premières stations du top pour la simulation */
+     
     int sim_stations[10];
     for(int i = 0; i < 10 && i < count_initial; i++){
         sim_stations[i] = top5_initial[i];
     }
 
-    /* Ajouter quelques stations supplémentaires */
+     
     int all_ids[20];
     int all_count = si_to_array(idx.root, all_ids, 20);
     for(int i = count_initial; i < 10 && i < all_count; i++){
@@ -189,7 +187,7 @@ int main(void){
 
     print_separator("SECTION 7: REQUETES D'INTERVALLE (A1)");
 
-    /* Exemple: chercher les stations avec IDs entre 1000 et 1100 */
+     
     int range_result[100];
     int range_count = si_range_ids(idx.root, 1000, 1100, range_result, 100);
 
@@ -203,7 +201,7 @@ int main(void){
         printf("\n");
     }
 
-    /* Compter les stations avec power >= 50 */
+     
     int power_count = si_count_ge_power(idx.root, 50);
     printf("Stations avec puissance >= 50kW: %d\n", power_count);
 
@@ -224,7 +222,7 @@ int main(void){
     printf("\nAffichage partiel de l'arbre AVL:\n");
     printf("(Notation: ID(h=hauteur) P=puissance Price=prix Slots=places)\n\n");
 
-    /* Afficher seulement les premières stations pour ne pas saturer l'écran */
+     
     printf("[Note: Affichage complet disponible en enlevant cette limite]\n\n");
     si_print_sideways(idx.root);
 

@@ -3,8 +3,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-/* Complexité : O(m) où m = longueur de la chaîne
-   Extrait l'ID numérique depuis "FRIZI_1101" -> 1101 */
+ 
 static int parse_station_id(const char* s){
     if(!s) return -1;
     const char* p = strrchr(s, '_');
@@ -12,8 +11,7 @@ static int parse_station_id(const char* s){
     return atoi(p+1);
 }
 
-/* Complexité : O(m) où m = longueur de la ligne
-   Découpe une ligne CSV en colonnes */
+ 
 static int split_csv_line(char* line, char* out[], int max_cols){
     int n = 0;
     char* tok = strtok(line, ",");
@@ -26,8 +24,7 @@ static int split_csv_line(char* line, char* out[], int max_cols){
     return n;
 }
 
-/* Complexité : O(n * m * log k) où n = lignes, m = parsing/ligne, k = stations dans AVL
-   Charge les stations depuis un fichier CSV au format IRVE */
+ 
 int ds_load_stations_from_csv(const char* path, StationIndex* idx){
     FILE* f = fopen(path, "r");
     if(!f) return -1;
