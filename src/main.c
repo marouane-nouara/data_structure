@@ -65,6 +65,37 @@ void generate_rush_hour_events(Queue* q, int* station_ids, int num_stations, int
 }
 
  
+int ask_to_continue(const char* section_name){
+    char input[10];
+    printf("\n>>> Continuer vers %s ? (o/n): ", section_name);
+    fflush(stdout);
+    
+    if(fgets(input, sizeof(input), stdin) == NULL){
+        return 0;
+    }
+    
+    // Nettoyer le buffer seulement si la ligne etait trop longue
+    // fgets inclut deja le '\n' dans input s'il y avait assez d'espace
+    size_t len = 0;
+    while(input[len] != '\0') len++;
+    
+    // Si le dernier caractere n'est pas '\n', la ligne etait trop longue
+    if(len > 0 && input[len-1] != '\n'){
+        int c;
+        while((c = getchar()) != '\n' && c != EOF);
+    }
+    
+    if(input[0] == 'o' || input[0] == 'O'){
+        return 1;
+    } else if(input[0] == 'n' || input[0] == 'N'){
+        printf("\n[INFO] Arret du programme demande par l'utilisateur.\n");
+        return 0;
+    } else {
+        printf("[INFO] Reponse invalide. Veuillez entrer 'o' ou 'n'.\n");
+        return ask_to_continue(section_name);  // Redemander
+    }
+}
+
 void print_separator(const char* title){
     printf("\n");
     printf("=================================================================\n");
@@ -96,6 +127,12 @@ int main(void){
         printf("[OK] JSON charge: %d stations additionnelles\n", json_count);
     }
 
+    if(!ask_to_continue("SECTION 2: ETAT INITIAL - TOP-5 AVANT RUSH HOUR")){
+        si_clear(&idx);
+        q_clear(&q);
+        mru_clear(&g_mru);
+        return 0;
+    }
     print_separator("SECTION 2: ETAT INITIAL - TOP-5 AVANT RUSH HOUR");
 
     printf("\nCalcul du Top-5 par score composite:\n");
@@ -115,6 +152,12 @@ int main(void){
         }
     }
 
+    if(!ask_to_continue("SECTION 3: SIMULATION HEURE DE POINTE")){
+        si_clear(&idx);
+        q_clear(&q);
+        mru_clear(&g_mru);
+        return 0;
+    }
     print_separator("SECTION 3: SIMULATION HEURE DE POINTE");
 
     printf("\nSimulation: 25 vehicules se connectent simultanement...\n");
@@ -137,6 +180,12 @@ int main(void){
 
     printf("[OK] 25 evenements de connexion traites\n");
 
+    if(!ask_to_continue("SECTION 4: ANALYSE POST-RUSH HOUR")){
+        si_clear(&idx);
+        q_clear(&q);
+        mru_clear(&g_mru);
+        return 0;
+    }
     print_separator("SECTION 4: ANALYSE POST-RUSH HOUR");
 
     printf("\nNouveau Top-5 par score (apres rush hour):\n\n");
@@ -154,6 +203,12 @@ int main(void){
         }
     }
 
+    if(!ask_to_continue("SECTION 5: FILTRAGE - STATIONS DISPONIBLES")){
+        si_clear(&idx);
+        q_clear(&q);
+        mru_clear(&g_mru);
+        return 0;
+    }
     print_separator("SECTION 5: FILTRAGE - STATIONS DISPONIBLES");
 
     printf("\nRegle appliquee: (slots >= 1) && (power >= 50)\n");
@@ -176,6 +231,12 @@ int main(void){
         printf("  ... et %d autres stations\n", cand_count - 10);
     }
 
+    if(!ask_to_continue("SECTION 6: HISTORIQUES MRU (Most Recently Used)")){
+        si_clear(&idx);
+        q_clear(&q);
+        mru_clear(&g_mru);
+        return 0;
+    }
     print_separator("SECTION 6: HISTORIQUES MRU (Most Recently Used)");
 
     printf("\nHistorique des 5 dernieres stations visitees par vehicule:\n\n");
@@ -185,6 +246,12 @@ int main(void){
         mru_print(&g_mru, sample_vehicles[i]);
     }
 
+    if(!ask_to_continue("SECTION 7: REQUETES D'INTERVALLE (A1)")){
+        si_clear(&idx);
+        q_clear(&q);
+        mru_clear(&g_mru);
+        return 0;
+    }
     print_separator("SECTION 7: REQUETES D'INTERVALLE (A1)");
 
      
@@ -205,6 +272,12 @@ int main(void){
     int power_count = si_count_ge_power(idx.root, 50);
     printf("Stations avec puissance >= 50kW: %d\n", power_count);
 
+    if(!ask_to_continue("SECTION 8: EXPORT SNAPSHOT CSV")){
+        si_clear(&idx);
+        q_clear(&q);
+        mru_clear(&g_mru);
+        return 0;
+    }
     print_separator("SECTION 8: EXPORT SNAPSHOT CSV");
 
     const char* export_path = "../output/rush_hour_snapshot.csv";
@@ -217,6 +290,12 @@ int main(void){
         printf("\n[ERREUR] Echec de l'export CSV\n");
     }
 
+    if(!ask_to_continue("SECTION 9: ARBRE AVL (SIDEWAYS VIEW)")){
+        si_clear(&idx);
+        q_clear(&q);
+        mru_clear(&g_mru);
+        return 0;
+    }
     print_separator("SECTION 9: ARBRE AVL (SIDEWAYS VIEW)");
 
     printf("\nAffichage partiel de l'arbre AVL:\n");
